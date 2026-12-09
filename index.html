@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171b1e">
+<meta name="description" content="서울 한강에서 뉴욕 상공과 지구 저궤도까지, 10개국을 잇는 픽셀아트 비행 슈팅.">
+<title>STORMWING · 스톰윙 월드 투어</title>
+<link rel="icon" type="image/png" href="./art/player.png">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./pickup_icons.css">
+<link rel="preload" as="image" href="./art/terrain-1.png">
+<link rel="preload" as="image" href="./art/falcon-large.png">
+<link rel="preload" as="image" href="./art/wordmark.png">
+</head>
+<body data-mode="title" data-loading>
+<header class="mast">
+  <div class="mast-inner">
+    <div class="brand" aria-label="스톰윙 아케이드"><span class="brand-sign"><i class="glyph g-wing"></i></span><span class="brand-type">STORMWING</span><span class="brand-arc">ARCADE</span></div>
+    <nav class="top-actions" aria-label="게임 설정">
+      <button id="sound" class="tool-btn" type="button" aria-pressed="true" aria-label="사운드 끄기"><span class="speaker" aria-hidden="true"><i></i></span><span id="sound-text">사운드 켜짐</span></button>
+      <button id="help" class="tool-btn help-tool" type="button" aria-haspopup="dialog" aria-label="게임 도움말"><span class="help-icon" aria-hidden="true">?</span><span class="help-label">도움말</span></button>
+    </nav>
+  </div>
+</header>
+<main class="deck">
+  <aside class="stack left-stack" aria-label="비행 정보">
+    <section class="panel score-card">
+      <div class="panel-title"><i class="glyph g-bars"></i><h2>점수 기록</h2><i class="vent"></i></div>
+      <div class="score-inner">
+        <div class="en-label">SCORE</div><div id="score" class="score-digits">0000000</div>
+        <div class="en-label best-label"><i class="glyph g-cup"></i>HI-SCORE</div><div id="best" class="best-digits">0000000</div>
+      </div>
+      <div class="resources">
+        <div><span>남은 기체</span><span id="lives" class="lives"></span></div>
+        <div><span>주 무기</span><b id="weapon-name" class="weapon-name">확산포</b></div>
+        <div id="rack-row" hidden><span>보조 미사일</span><b id="rack-label"></b></div>
+        <div><span>화력</span><b id="power" class="power-meter">LV.01</b></div>
+      </div>
+    </section>
+    <section class="panel route-card">
+      <div class="panel-title"><i class="glyph g-target"></i><h2>비행 항로</h2><i class="vent"></i></div>
+      <button class="route-location" id="side-route" disabled type="button" aria-label="출발 항로 선택" aria-haspopup="dialog">
+        <img id="route-thumb" src="./art/route-1.png" alt=""><span><small id="route-code">KR · 01 / 10</small><b id="route-city">서울 한강</b></span>
+      </button>
+      <div class="route-slots" id="route-slots" role="img" aria-label="10개 구역 중 첫 번째"></div>
+    </section>
+  </aside>
+  <section class="console" aria-label="스톰윙 게임기">
+    <div class="console-head">
+      <div class="stage-tag"><span class="one-p">1P</span><b id="stage-index">01 / 10</b><b id="stage-difficulty">이지</b><span class="level-sep"></span><span id="stage-name">대한민국 · 서울 한강</span></div>
+      <div class="status-tag" id="status-tag"><em></em><span id="status-text">READY</span></div>
+    </div>
+    <div class="well" id="well" tabindex="0" role="region" aria-label="게임 화면. 드래그 또는 방향키로 이동하고 X 키로 폭탄을 사용하세요.">
+      <canvas id="game" width="320" height="420" aria-label="위로 비행하는 픽셀아트 전투기 슈팅 게임"></canvas>
+      <div class="glass" aria-hidden="true"></div>
+      <div class="boss-hud" id="boss-hud" hidden><span id="boss-name"></span><small id="boss-phase"></small><span class="boss-track" id="boss-track"><i id="boss-fill"></i></span></div>
+      <div id="notice" class="notice" hidden><b id="notice-main"></b><span id="notice-sub"></span></div>
+      <div id="pressure" class="pressure" hidden><strong id="pressure-title">전면 봉쇄 · 폭탄 사용</strong><b id="pressure-count"></b><i id="pressure-bar"></i></div>
+      <div id="player-shield" class="player-shield" hidden><i class="pickup-glyph" data-pickup="shield" aria-hidden="true"></i>실드 <b id="shield-time">3.0초</b></div>
+      <div id="field-note" class="field-note" hidden></div>
+      <div id="zone-loading" class="zone-loading" hidden><span id="zone-loading-text">항로를 불러오는 중…</span><button id="retry-zone" type="button" hidden>다시 불러오기</button></div>
+      <div id="title-screen" class="title-screen">
+        <div class="title-lockup"><h1><img src="./art/wordmark.png" alt="STORMWING"></h1><div class="local-title"><span></span>스톰윙 · 월드 투어<span></span></div></div>
+        <div class="launch-box"><div class="launch-actions"><button type="button" id="start" class="arcade-btn" disabled><i class="play-mark" aria-hidden="true"></i><span>출격하기</span><kbd>ENTER</kbd></button><button id="plan-title" disabled class="plan-button" type="button" aria-haspopup="dialog"><i class="glyph g-target"></i>항로 · 무장</button></div><p class="desk-hint">방향키로 이동 · 자동 사격</p><p class="touch-hint">드래그로 이동 · 자동 사격</p></div>
+      </div>
+      <div id="state-screen" class="state-screen" hidden>
+        <div class="state-box"><div class="state-symbol" aria-hidden="true"><i class="glyph g-wing"></i></div><div class="state-kicker" id="state-kicker"></div><h2 id="state-title"></h2><p id="state-detail"></p>
+          <button type="button" class="arcade-btn" id="state-primary"><i class="play-mark" aria-hidden="true"></i><span></span></button>
+          <button type="button" class="text-btn" id="to-title">타이틀로</button>
+        </div>
+      </div>
+      <div id="load-failed" class="state-screen" hidden><div class="state-box"><h2>화면을 불러오지 못했어요</h2><button type="button" class="arcade-btn" id="reload">다시 불러오기</button></div></div>
+    </div>
+    <div class="mini-data"><span>점수 <b id="mini-score">0000000</b></span><span><i class="glyph g-life"></i><b id="mini-lives">×3</b></span><span><b id="mini-weapon">확산포</b><b id="mini-power">Lv.1</b><b id="mini-rack" hidden></b></span></div>
+    <div class="console-foot">
+      <button class="cab-btn" type="button" id="pause" disabled><span class="pause-mark" aria-hidden="true"></span><span id="pause-text">일시정지</span><kbd>ESC</kbd></button>
+      <button type="button" id="kit-button" disabled class="cab-btn kit-button" aria-haspopup="dialog"><i class="kit-mark" aria-hidden="true"></i>무장</button>
+      <button class="cab-btn bomb-btn" type="button" id="bomb" disabled><img id="bomb-icon" alt="" src="./art/payload-shock.png"><span><span id="bomb-name">충격파탄</span> <b id="bomb-count">×3</b></span><kbd>X</kbd></button>
+    </div>
+  </section>
+  <aside class="stack right-stack" aria-label="레이더와 조작법">
+    <section class="panel radar-card">
+      <div class="panel-title"><i class="glyph g-radar"></i><h2>전술 레이더</h2><i class="vent"></i></div>
+      <div class="radar-well"><canvas id="radar" width="170" height="125" aria-label="주변 적기와 아군의 위치"></canvas></div>
+      <div class="radar-legend"><span><i class="enemy-dot"></i>적기</span><span><i class="hero-dot"></i>내 기체</span></div>
+    </section>
+    <section class="panel control-card">
+      <div class="panel-title"><i class="glyph g-pad"></i><h2>조작법</h2><i class="vent"></i></div>
+      <div class="control-list">
+        <div><span>이동</span><span class="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
+        <div><span>폭탄</span><kbd>X</kbd></div><div><span>일시정지</span><kbd>ESC</kbd></div>
+      </div>
+      <div class="auto-line"><b></b>자동 사격</div>
+    </section>
+  </aside>
+</main>
+<dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+  <div class="dialog-head"><span class="glyph g-pad"></span><h2 id="help-title">조작법</h2><button id="close-help" type="button" aria-label="도움말 닫기">×</button></div>
+  <div class="dialog-body">
+    <p>5구역 하롱베이와 10구역 뉴욕에서는 지역 보스 뒤에 추가 교전이 이어집니다. 타이틀의 ‘항로 · 무장’에서 출발지를 고를 수 있어요.</p>
+    <dl><div><dt>이동</dt><dd>화면 드래그 또는 방향키 / WASD</dd></div><div><dt>사격</dt><dd>자동 연사 · 기체 중앙의 점이 피격 지점</dd></div><div><dt>폭탄</dt><dd>장착한 폭탄 버튼 / X · 보유량 1개 소모</dd></div><div><dt>일시정지</dt><dd>일시정지 버튼 / Esc</dd></div></dl>
+    <div class="pickup-guide">
+      <span><i class="pickup-glyph" data-pickup="power" aria-hidden="true"></i>화력 +1</span>
+      <span><i class="pickup-glyph" data-pickup="weapon" aria-hidden="true"></i>주 무기 교체</span>
+      <span><i class="pickup-glyph" data-pickup="bomb" aria-hidden="true"></i>폭탄 장전</span>
+      <span><i class="pickup-glyph" data-pickup="shield" aria-hidden="true"></i>3초 실드</span>
+    </div>
+    <p>서울부터 뉴욕까지 금색 P는 <strong>총 14개</strong>입니다. 전부 모으면 Lv.15가 되고, 피격되거나 주 무기를 바꿔도 레벨을 유지합니다. 각 레벨의 변화는 ‘무기 · 폭탄’에서 확인하세요.</p>
+    <p>날개 달린 무장 중 하나를 받으면 주 무기가 바뀝니다. 둥근 폭탄은 장전, 탄두 표시가 있는 폭탄은 교체입니다. 9·10구역에서는 파란 방패가 기체로 날아와 3초 동안 보호해요.</p>
+    <p>체력 막대가 달린 <strong>중장갑기</strong>는 장갑이 깨지면 더 큰 피해를 받아요. 산개기 주위에 불이 들어오면 불빛 사이로 피하세요. 5단계부터 금색 미사일은 세 갈래로 터집니다.</p>
+    <p><strong>전면 봉쇄</strong>가 뜨면 카운트다운이 끝나기 전에 폭탄을 쓰세요. 보스의 차폐막도 같은 방법으로 깰 수 있어요. 폭탄이 비었을 때는 보급 캡슐이 기체로 날아옵니다.</p>
+    <button type="button" id="help-ok" class="arcade-btn">확인</button>
+  </div>
+</dialog>
+<dialog id="prep-dialog" class="help-dialog prep-dialog" aria-labelledby="prep-title">
+  <div class="dialog-head"><i class="glyph g-wing"></i><h2 id="prep-title">출격 준비</h2><button id="close-prep" type="button" aria-label="출격 준비 닫기">×</button></div>
+  <div class="prep-tabs" role="group" aria-label="준비 항목"><button id="tab-route" type="button" aria-pressed="true">비행 항로</button><button id="tab-kit" type="button" aria-pressed="false">무기 · 폭탄</button></div>
+  <div id="route-page" class="prep-page">
+    <div class="route-feature"><img id="chart-image" alt="" src="./art/route-1.png"><div><small id="chart-code"></small><strong id="chart-place"></strong><span id="chart-landmark"></span></div></div>
+    <div class="fleet-brief"><span id="chart-aircraft" aria-hidden="true"></span><div><strong id="chart-airframe"></strong><p id="chart-fleet-detail"></p></div></div>
+    <div class="sortie-note"><strong id="chart-pattern"></strong><span id="chart-tip"></span></div>
+    <div class="postcards" id="postcards" role="group" aria-label="출발 구역"></div>
+  </div>
+  <div id="kit-page" class="prep-page" hidden>
+    <fieldset><legend>주 무기</legend><div class="choice-grid" id="gun-options"></div></fieldset>
+    <details class="tier-guide" id="tier-guide"><summary id="tier-summary">무기 강화표</summary><ol id="tier-list"></ol></details>
+    <fieldset><legend>특수 폭탄</legend><div class="choice-grid bomb-grid" id="bomb-options"></div></fieldset>
+  </div>
+  <div class="prep-bottom"><button id="apply-prep" class="arcade-btn" type="button">선택 적용</button></div>
+</dialog>
+<div id="announce" class="sr-only" aria-live="polite"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

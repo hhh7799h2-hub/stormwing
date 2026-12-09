@@ -1,0 +1,20 @@
+.pickup-glyph {
+  display:inline-block;
+  width:var(--pickup-size,24px);
+  height:var(--pickup-size,24px);
+  flex:none;
+  vertical-align:middle;
+  background-image:url("./art/pickups.png");
+  background-repeat:no-repeat;
+  background-size:1700% 100%;
+  background-position:var(--pickup-at,0%) center;
+  image-rendering:pixelated;
+}
+.pickup-glyph[data-pickup="weapon"] {--pickup-at:6.25%}
+.pickup-glyph[data-pickup="shield"] {--pickup-at:37.5%}
+.pickup-glyph[data-pickup="bomb"],.pickup-glyph[data-pickup="reserve"] {--pickup-at:43.75%}
+.pickup-glyph[data-pickup="payload"] {--pickup-at:50%}
+.pickup-glyph[data-pickup="warhead"] {--pickup-at:68.75%}
+.pickup-glyph[data-pickup="rack"] {--pickup-at:81.25%}
+.pickup-glyph[data-pickup="repair"] {--pickup-at:93.75%}
+.pickup-glyph[data-pickup="medal"] {--pickup-at:100%}
