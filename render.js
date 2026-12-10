@@ -12,7 +12,7 @@ async function imageAsset(name){
   return new Promise((resolve,reject)=>{
     const img=new Image();
     img.onload=()=>resolve(img);img.onerror=()=>reject(new Error(name));
-    img.src=new URL('./art/'+name+'.png',import.meta.url);
+    img.src=new URL('./art/'+name+'.png?v=2',import.meta.url);
   });
 }
 function tint(art,key){

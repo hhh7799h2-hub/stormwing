@@ -1,5 +1,5 @@
 import {Flight,STAGES,WIDTH,HEIGHT,clamp} from './engine.js';
-import {loadArt,loadZone,zoneReady,renderGame,renderRadar} from './render.js';
+import {loadArt,loadZone,zoneReady,renderGame,renderRadar} from './render.js?v=2';
 import {ChipAudio} from './audio.js';
 import {WEAPONS,PAYLOADS,stageNumber,kitKey,departureStage} from './campaign.js';
 import {SPECIALS} from './challenges.js';
